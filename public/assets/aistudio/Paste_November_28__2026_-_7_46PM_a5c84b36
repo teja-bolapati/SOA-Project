@@ -1,0 +1,1249 @@
+# MASTER DEVELOPMENT PROMPT
+# APOTHECARY EXPRESS
+## PS007 – E-Pharmaceutical Supply Chain & Order Fulfillment Platform
+
+Act as a senior software architect, business analyst, full-stack developer, UI/UX designer, database architect, and QA engineer.
+
+Build a complete, fully functional, enterprise-style web application called **APOTHECARY EXPRESS**.
+
+The application must implement all the user stories, business workflows, functional requirements, security requirements, and acceptance criteria described below.
+
+IMPORTANT: Do not create just a static frontend or dashboard prototype. Build a complete application with a working frontend, backend microservices, database integration, authentication, inter-service communication, and real business logic.
+
+==================================================
+1. PROJECT OBJECTIVE
+==================================================
+
+Apothecary Express is an E-Pharmaceutical Supply Chain and Order Fulfillment Platform that manages the complete pharmaceutical lifecycle:
+
+Supplier Management → Procurement → Warehouse Receiving → Batch Management → Inventory Management → Medicine Catalog → Customer Ordering → Prescription Verification → Payment Processing → Order Fulfillment → Shipping → Delivery.
+
+The platform must provide separate interfaces for:
+
+1. Super Admin / Administrator
+2. Supplier
+3. Warehouse Manager
+4. Pharmacist
+5. Customer
+6. Delivery Partner
+
+The most important business requirements are:
+
+- Accurate real-time inventory.
+- Prevention of overselling.
+- Batch-level medicine tracking.
+- Expiry date management.
+- Automated stock replenishment alerts.
+- Secure medicine ordering.
+- Prescription verification.
+- Reliable payment processing.
+- Complete order tracking.
+- Secure microservices communication.
+
+==================================================
+2. TECHNOLOGY STACK
+==================================================
+
+Frontend:
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- Material UI or Shadcn UI
+- React Router
+- Axios
+- Recharts
+- Lucide React
+
+Backend:
+- Java 21
+- Spring Boot 3.x
+- Spring Security
+- Spring Data JPA
+- Spring Cloud Gateway
+- Netflix Eureka Discovery Server
+- JWT Authentication
+- OpenFeign / WebClient
+- Maven
+
+Database:
+- MySQL
+- Independent database ownership for every microservice
+- Redis for caching, distributed coordination, and optional locking
+
+Testing:
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Postman
+- Integration testing
+- Concurrency testing
+
+Deployment:
+- Docker
+- Docker Compose
+- Nginx
+
+==================================================
+3. MICROSERVICES ARCHITECTURE
+==================================================
+
+Create the following independent Spring Boot Maven projects:
+
+1. API Gateway – 8080
+2. Eureka Discovery Server – 8761
+3. User Service – 8081
+4. Medicine Service – 8082
+5. Order Service – 8083
+6. Payment Service – 8084
+7. Supplier Service – 8085
+8. Warehouse Service – 8086
+9. Delivery Service – 8087
+
+Frontend: 5173
+
+Every microservice must:
+- Have an independent Maven project.
+- Have its own application.properties.
+- Register with Eureka.
+- Have its own database/schema.
+- Expose REST APIs.
+- Validate incoming requests.
+- Implement exception handling.
+- Use DTOs.
+- Implement logging.
+- Provide health-check endpoints.
+- Communicate through service discovery.
+- Never directly access another microservice's database.
+
+Use API Gateway as the single entry point.
+
+Configure JWT authentication and role-based authorization.
+
+Use reliable distributed workflows, idempotency, transactional outbox patterns, and compensating actions where necessary.
+
+==================================================
+4. USER STORIES – AUTHENTICATION AND USER MANAGEMENT
+==================================================
+
+USER STORY US-001: User Registration
+
+As a customer, I want to register an account so that I can purchase medicines online.
+
+Acceptance Criteria:
+- Registration must collect name, email, phone, and password.
+- Email and phone must be unique.
+- Passwords must be hashed using BCrypt.
+- Invalid information must be rejected.
+- Successful registration must create a customer account.
+
+USER STORY US-002: Secure Login
+
+As a registered user, I want to log in securely.
+
+Acceptance Criteria:
+- Validate email and password.
+- Generate JWT after successful authentication.
+- Reject invalid credentials.
+- Implement token expiration.
+- Protect restricted APIs.
+
+USER STORY US-003: Role-Based Access
+
+As an administrator, I want to assign roles to users.
+
+Roles:
+- ADMIN
+- SUPPLIER
+- WAREHOUSE_MANAGER
+- PHARMACIST
+- CUSTOMER
+- DELIVERY_PARTNER
+
+Each role must access only its authorized modules.
+
+USER STORY US-004: Customer Profile
+
+As a customer, I want to manage my personal details and addresses.
+
+Acceptance Criteria:
+- View profile.
+- Update profile.
+- Add multiple addresses.
+- Edit addresses.
+- Delete saved addresses.
+- View previous orders.
+
+USER STORY US-005: User Management
+
+As an administrator, I want to manage platform users.
+
+Acceptance Criteria:
+- View users.
+- Search users.
+- Filter by role.
+- Activate and deactivate accounts.
+- Assign appropriate roles.
+- View user activity.
+
+==================================================
+5. USER STORIES – SUPPLIER MANAGEMENT
+==================================================
+
+USER STORY US-006: Add Supplier
+
+As an administrator, I want to add pharmaceutical suppliers.
+
+Supplier details:
+- Supplier ID.
+- Company name.
+- Contact person.
+- Email.
+- Phone.
+- Address.
+- License details.
+- Verification status.
+- Medicines supplied.
+
+USER STORY US-007: Supplier Dashboard
+
+As a supplier, I want to access my supplier dashboard.
+
+Features:
+- View company profile.
+- View assigned purchase orders.
+- View requested medicines.
+- View ordered quantities.
+- View expected delivery dates.
+- Update order acknowledgment.
+- Update dispatch information.
+
+USER STORY US-008: Supplier Verification
+
+As an administrator, I want to verify suppliers before allowing them to supply medicines.
+
+Acceptance Criteria:
+- Review supplier details.
+- Review required licenses.
+- Approve or reject suppliers.
+- Store verification history.
+- Block unverified suppliers from fulfilling purchase orders.
+
+USER STORY US-009: Supplier Performance
+
+As an administrator, I want to evaluate supplier performance.
+
+Show:
+- Total purchase orders.
+- Completed orders.
+- Delayed deliveries.
+- Rejected deliveries.
+- Average delivery time.
+- Supplier performance indicators.
+
+==================================================
+6. USER STORIES – PROCUREMENT MANAGEMENT
+==================================================
+
+USER STORY US-010: Create Purchase Request
+
+As a warehouse manager, I want to create a purchase request when medicine stock becomes low.
+
+Acceptance Criteria:
+- Select medicines.
+- Enter required quantity.
+- Select warehouse.
+- View current stock.
+- Enter required delivery date.
+- Submit purchase request.
+
+USER STORY US-011: Generate Purchase Order
+
+As an administrator, I want to generate purchase orders for suppliers.
+
+Acceptance Criteria:
+- Select an approved supplier.
+- Select requested medicines.
+- Enter quantities.
+- Calculate purchase price.
+- Calculate total amount.
+- Generate a unique purchase order ID.
+- Save purchase order history.
+
+USER STORY US-012: Purchase Order Approval
+
+As an administrator, I want to approve or reject purchase orders.
+
+Statuses:
+- DRAFT
+- PENDING_APPROVAL
+- APPROVED
+- ORDERED
+- PARTIALLY_RECEIVED
+- RECEIVED
+- CANCELLED
+
+USER STORY US-013: Purchase Order Tracking
+
+As an administrator, I want to track purchase orders.
+
+Show:
+- Purchase order ID.
+- Supplier.
+- Medicines.
+- Quantity.
+- Order date.
+- Expected delivery date.
+- Received quantity.
+- Pending quantity.
+- Order status.
+
+==================================================
+7. USER STORIES – WAREHOUSE MANAGEMENT
+==================================================
+
+USER STORY US-014: Create Warehouse
+
+As an administrator, I want to register multiple warehouses.
+
+Warehouse information:
+- Warehouse ID.
+- Warehouse name.
+- Address.
+- City.
+- Manager.
+- Storage capacity.
+- Contact information.
+- Active status.
+
+USER STORY US-015: Receive Medicines
+
+As a warehouse manager, I want to receive medicines from suppliers.
+
+Acceptance Criteria:
+- Select purchase order.
+- Verify received quantities.
+- Verify medicine names.
+- Enter batch numbers.
+- Enter manufacturing dates.
+- Enter expiry dates.
+- Record damaged quantities.
+- Complete quality verification.
+- Update inventory only for accepted stock.
+
+USER STORY US-016: Warehouse Stock Management
+
+As a warehouse manager, I want to view and manage warehouse inventory.
+
+Features:
+- View all medicines.
+- View available quantities.
+- View reserved quantities.
+- View batch details.
+- View warehouse locations.
+- Update stock through authorized adjustments.
+- View stock movement history.
+
+USER STORY US-017: Warehouse Transfers
+
+As a warehouse manager, I want to transfer medicines between warehouses.
+
+Acceptance Criteria:
+- Select source warehouse.
+- Select destination warehouse.
+- Select medicine and batch.
+- Enter transfer quantity.
+- Verify available stock.
+- Create transfer request.
+- Confirm dispatch.
+- Confirm receipt.
+- Update both warehouse inventories reliably.
+- Maintain transfer history.
+
+==================================================
+8. USER STORIES – MEDICINE AND INVENTORY MANAGEMENT
+==================================================
+
+USER STORY US-018: Medicine Catalog Management
+
+As an administrator, I want to manage pharmaceutical products.
+
+Medicine information:
+- Medicine ID.
+- Name.
+- Generic name.
+- Brand.
+- Category.
+- Description.
+- Manufacturer.
+- Dosage.
+- Packaging.
+- Unit price.
+- Prescription requirement.
+- Medicine image.
+- Active status.
+
+Features:
+- Add medicine.
+- Update medicine.
+- View medicines.
+- Search medicines.
+- Filter medicines.
+- Manage categories.
+- Deactivate discontinued products.
+
+USER STORY US-019: Batch Management
+
+As a warehouse manager, I want to manage individual medicine batches.
+
+Batch information:
+- Batch number.
+- Medicine ID.
+- Manufacturer.
+- Manufacturing date.
+- Expiry date.
+- Received quantity.
+- Available quantity.
+- Reserved quantity.
+- Warehouse.
+- Quality status.
+
+USER STORY US-020: FEFO Inventory Allocation
+
+As a warehouse manager, I want medicines to be allocated using First Expiry, First Out.
+
+Acceptance Criteria:
+- Identify eligible medicine batches.
+- Sort by earliest expiry date.
+- Allocate earliest-expiring eligible batches first.
+- Never allocate expired batches.
+- Never allocate quarantined or recalled batches.
+- Maintain batch-level stock accuracy.
+
+USER STORY US-021: Atomic Stock Reservation
+
+As a customer, I want my medicine quantity to be reserved during checkout.
+
+Acceptance Criteria:
+- Check available stock.
+- Reserve requested quantity atomically.
+- Prevent negative inventory.
+- Prevent duplicate reservations.
+- Prevent concurrent overselling.
+- Generate reservation ID.
+- Implement reservation expiry.
+- Release reservations after payment failure or timeout.
+- Confirm reservations after successful payment.
+
+Maintain:
+Available Stock = Physical Stock - Reserved Stock.
+
+After successful fulfillment confirmation:
+Physical Stock = Physical Stock - Confirmed Quantity.
+
+USER STORY US-022: Low Stock Alerts
+
+As an administrator, I want to receive alerts when stock becomes low.
+
+Acceptance Criteria:
+- Configure minimum stock levels.
+- Detect low inventory.
+- Detect out-of-stock medicines.
+- Display alerts on dashboard.
+- Generate purchase recommendations.
+- Track alert resolution.
+
+USER STORY US-023: Expiry Management
+
+As a warehouse manager, I want to monitor medicines approaching expiry.
+
+Acceptance Criteria:
+- Identify medicines expiring within 30, 60, and 90 days.
+- Display expired batches.
+- Prevent expired medicines from being sold.
+- Generate expiry reports.
+- Support quarantine and disposal workflows.
+- Maintain audit records.
+
+USER STORY US-024: Inventory Adjustment
+
+As an authorized warehouse manager, I want to record stock adjustments.
+
+Adjustment reasons:
+- Damaged stock.
+- Expired stock.
+- Stock discrepancy.
+- Quality rejection.
+- Approved manual correction.
+
+Every adjustment must require a reason, authorization, and audit entry.
+
+==================================================
+9. USER STORIES – CUSTOMER MEDICINE ORDERING
+==================================================
+
+USER STORY US-025: Browse Medicines
+
+As a customer, I want to browse available medicines.
+
+Features:
+- Medicine images.
+- Medicine names.
+- Generic names.
+- Categories.
+- Prices.
+- Manufacturer.
+- Availability.
+- Prescription-required indicator.
+
+USER STORY US-026: Search Medicines
+
+As a customer, I want to search medicines.
+
+Search by:
+- Medicine name.
+- Generic name.
+- Brand.
+- Category.
+- Manufacturer.
+
+Include filtering and sorting.
+
+USER STORY US-027: Medicine Details
+
+As a customer, I want to view complete medicine information.
+
+Display:
+- Description.
+- Dosage.
+- Packaging.
+- Manufacturer.
+- Price.
+- Availability.
+- Prescription requirements.
+- Important medicine information.
+
+Do not display sensitive batch information publicly.
+
+USER STORY US-028: Shopping Cart
+
+As a customer, I want to add medicines to my shopping cart.
+
+Features:
+- Add items.
+- Remove items.
+- Update quantities.
+- Calculate subtotal.
+- Calculate delivery charges.
+- Calculate final amount.
+- Validate stock during checkout.
+
+Do not permanently reserve inventory merely because an item is added to the cart.
+
+USER STORY US-029: Prescription Upload
+
+As a customer, I want to upload prescriptions for applicable medicines.
+
+Acceptance Criteria:
+- Support PDF, JPG, and PNG.
+- Validate file type and size.
+- Store files securely.
+- Associate prescription with order.
+- Display verification status.
+- Restrict access to authorized pharmacists.
+
+USER STORY US-030: Prescription Verification
+
+As a pharmacist, I want to review uploaded prescriptions.
+
+Features:
+- View pending prescriptions.
+- Verify prescription details.
+- Approve prescriptions.
+- Reject prescriptions.
+- Request resubmission.
+- Add verification remarks.
+- Maintain verification history.
+
+Do not allow prescription-required medicines to be fulfilled before approval.
+
+USER STORY US-031: Checkout
+
+As a customer, I want to complete my purchase.
+
+Acceptance Criteria:
+- Select delivery address.
+- Validate prescription.
+- Validate stock.
+- Display order summary.
+- Calculate total price.
+- Select payment method.
+- Confirm order.
+
+==================================================
+10. USER STORIES – ORDER MANAGEMENT
+==================================================
+
+USER STORY US-032: Place Order
+
+As a customer, I want to place an order for selected medicines.
+
+Workflow:
+1. Receive checkout request.
+2. Validate customer.
+3. Validate prescription requirements.
+4. Check medicine availability.
+5. Reserve inventory.
+6. Create order.
+7. Initiate payment.
+8. Confirm payment.
+9. Confirm inventory reservation.
+10. Generate order confirmation.
+
+USER STORY US-033: Order Management
+
+As an administrator, I want to manage all customer orders.
+
+Features:
+- View orders.
+- Search orders.
+- Filter by status.
+- View customer details.
+- View ordered medicines.
+- View payment details.
+- View order history.
+- Update permitted fulfillment statuses.
+
+USER STORY US-034: Order Cancellation
+
+As a customer, I want to request order cancellation.
+
+Acceptance Criteria:
+- Check cancellation eligibility.
+- Cancel eligible orders.
+- Release stock only if still reserved.
+- Initiate eligible refunds.
+- Update order history.
+- Notify customer.
+
+Do not automatically return shipped or delivered medicine into saleable inventory.
+
+USER STORY US-035: Order Tracking
+
+As a customer, I want to track my order.
+
+Statuses:
+- PENDING
+- STOCK_RESERVED
+- PAYMENT_PENDING
+- CONFIRMED
+- PROCESSING
+- PACKED
+- SHIPPED
+- OUT_FOR_DELIVERY
+- DELIVERED
+- CANCELLED
+- FAILED
+
+Show a visual timeline and status history.
+
+==================================================
+11. USER STORIES – PAYMENT MANAGEMENT
+==================================================
+
+USER STORY US-036: Payment Processing
+
+As a customer, I want to pay for my order securely.
+
+Payment methods:
+- UPI.
+- Debit card.
+- Credit card.
+- Net banking.
+- Cash on delivery if enabled.
+
+Use a mock or sandbox payment provider during development.
+
+USER STORY US-037: Payment Verification
+
+As an administrator, I want to verify payment status.
+
+Display:
+- Transaction ID.
+- Order ID.
+- Customer.
+- Amount.
+- Payment method.
+- Payment status.
+- Transaction date.
+
+USER STORY US-038: Failed Payments
+
+As a customer, I want to retry a failed payment.
+
+Acceptance Criteria:
+- Record failed transaction.
+- Prevent duplicate successful charges.
+- Maintain order idempotency.
+- Release or renew reservation according to the reservation policy.
+- Support payment retry.
+
+USER STORY US-039: Refund Management
+
+As an administrator, I want to process eligible refunds.
+
+Features:
+- View refund requests.
+- Verify cancellation eligibility.
+- Approve or reject refunds.
+- Initiate provider refund.
+- Track refund status.
+- Maintain transaction records.
+
+Never store raw card numbers or CVVs.
+
+==================================================
+12. USER STORIES – DELIVERY AND SHIPPING
+==================================================
+
+USER STORY US-040: Shipment Creation
+
+As a warehouse manager, I want to create a shipment after an order is packed.
+
+Acceptance Criteria:
+- Generate shipment ID.
+- Assign delivery partner.
+- Record package details.
+- Record dispatch date.
+- Generate tracking number.
+
+USER STORY US-041: Delivery Assignment
+
+As an administrator, I want to assign shipments to delivery partners.
+
+Features:
+- View available deliveries.
+- Assign delivery partner.
+- View assigned orders.
+- Monitor delivery status.
+
+USER STORY US-042: Delivery Updates
+
+As a delivery partner, I want to update delivery progress.
+
+Statuses:
+- ASSIGNED
+- PICKED_UP
+- IN_TRANSIT
+- OUT_FOR_DELIVERY
+- DELIVERED
+- DELIVERY_FAILED
+
+USER STORY US-043: Delivery Confirmation
+
+As a customer, I want confirmation when my order is delivered.
+
+Features:
+- Delivery timestamp.
+- Delivery status.
+- Proof of delivery where applicable.
+- Customer notification.
+
+==================================================
+13. USER STORIES – RETURNS AND QUALITY MANAGEMENT
+==================================================
+
+USER STORY US-044: Return Requests
+
+As a customer, I want to report damaged, incorrect, or otherwise eligible orders.
+
+Features:
+- Select order.
+- Select item.
+- Provide return reason.
+- Upload supporting evidence.
+- Track request status.
+
+USER STORY US-045: Quality Control
+
+As a warehouse manager, I want to quarantine damaged, expired, recalled, or suspicious stock.
+
+Features:
+- Quarantine batches.
+- Block quarantined batches from allocation.
+- Record inspection results.
+- Approve or reject stock disposition.
+- Maintain traceability.
+
+USER STORY US-046: Medicine Recall Management
+
+As an administrator, I want to manage recalled medicine batches.
+
+Features:
+- Identify affected batches.
+- Block affected stock from sale.
+- Locate affected warehouse inventory.
+- Identify affected unfulfilled orders.
+- Generate recall reports.
+- Record recall resolution.
+
+==================================================
+14. USER STORIES – ADMIN DASHBOARD AND ANALYTICS
+==================================================
+
+USER STORY US-047: Admin Dashboard
+
+As an administrator, I want a centralized dashboard.
+
+Display:
+- Total medicines.
+- Total customers.
+- Total suppliers.
+- Total warehouses.
+- Total orders.
+- Pending orders.
+- Available stock.
+- Reserved stock.
+- Low-stock medicines.
+- Expiring medicines.
+- Total revenue.
+- Pending purchase orders.
+
+USER STORY US-048: Sales Analytics
+
+As an administrator, I want to analyze sales performance.
+
+Charts:
+- Daily sales.
+- Monthly revenue.
+- Order volume.
+- Top-selling medicines.
+- Category-wise sales.
+- Payment success and failure rates.
+
+USER STORY US-049: Inventory Analytics
+
+As an administrator, I want to analyze inventory.
+
+Charts:
+- Warehouse-wise stock.
+- Medicine-wise stock.
+- Batch-wise availability.
+- Low-stock trends.
+- Expiry trends.
+- Stock movement.
+- Purchase versus sales.
+
+USER STORY US-050: Procurement Analytics
+
+As an administrator, I want to evaluate procurement performance.
+
+Display:
+- Total procurement cost.
+- Supplier performance.
+- Purchase order status.
+- Delayed deliveries.
+- Purchase trends.
+- Pending purchases.
+
+USER STORY US-051: Reports
+
+As an administrator, I want to generate downloadable reports.
+
+Reports:
+- Inventory reports.
+- Sales reports.
+- Order reports.
+- Payment reports.
+- Supplier reports.
+- Procurement reports.
+- Expiry reports.
+- Warehouse reports.
+- Delivery reports.
+
+Support CSV and PDF exports.
+
+==================================================
+15. USER STORIES – NOTIFICATIONS
+==================================================
+
+USER STORY US-052: Customer Notifications
+
+Notify customers about:
+- Order confirmation.
+- Payment success.
+- Payment failure.
+- Order processing.
+- Shipment dispatch.
+- Out for delivery.
+- Successful delivery.
+- Cancellation.
+- Refund status.
+
+USER STORY US-053: Admin Notifications
+
+Notify administrators about:
+- Low stock.
+- Out-of-stock medicines.
+- Expiring batches.
+- Expired batches.
+- Supplier delays.
+- Pending purchase approvals.
+- Failed payments.
+- Inventory discrepancies.
+- Medicine recalls.
+
+Use in-app notifications initially. Email integration can be added through a configurable notification provider.
+
+==================================================
+16. USER STORIES – SECURITY AND AUDIT
+==================================================
+
+USER STORY US-054: JWT Security
+
+Implement:
+- JWT access tokens.
+- Token expiration.
+- Secure token validation.
+- Password hashing.
+- Protected routes.
+- Role-based authorization.
+
+USER STORY US-055: API Security
+
+Implement:
+- Spring Security.
+- API Gateway security filters.
+- Request validation.
+- CORS.
+- Rate limiting.
+- Secure file uploads.
+- Protection against unauthorized access.
+
+USER STORY US-056: Audit Logging
+
+Maintain audit logs for:
+- User login attempts.
+- Medicine creation and updates.
+- Stock adjustments.
+- Batch receiving.
+- Purchase order approvals.
+- Prescription verification.
+- Order cancellation.
+- Payment transactions.
+- Refund operations.
+- Medicine recalls.
+
+Record user, activity, timestamp, affected entity, and outcome. Do not store passwords, JWT secrets, or payment credentials in logs.
+
+==================================================
+17. UI/UX DESIGN REQUIREMENTS
+==================================================
+
+Build a professional pharmaceutical enterprise dashboard.
+
+Design:
+- Premium healthcare theme.
+- White and light-gray backgrounds.
+- Medical blue and teal accents.
+- Modern typography.
+- Consistent spacing.
+- Rounded cards.
+- Professional icons.
+- Clean tables.
+- Responsive layouts.
+- Interactive charts.
+- Search and filtering.
+- Toast notifications.
+- Loading states.
+- Empty states.
+- Error states.
+- Confirmation dialogs.
+
+Create separate dashboards for:
+
+A. Admin
+B. Supplier
+C. Warehouse Manager
+D. Pharmacist
+E. Customer
+F. Delivery Partner
+
+CUSTOMER NAVIGATION:
+- Home
+- Medicines
+- Categories
+- Cart
+- My Orders
+- Track Order
+- My Prescriptions
+- My Profile
+
+ADMIN NAVIGATION:
+- Dashboard
+- Users
+- Suppliers
+- Procurement
+- Purchase Orders
+- Medicines
+- Warehouses
+- Inventory
+- Batch Management
+- Stock Transfers
+- Prescription Verification
+- Orders
+- Payments
+- Shipping
+- Returns
+- Recall Management
+- Reports
+- Analytics
+- Audit Logs
+- Settings
+
+WAREHOUSE MANAGER NAVIGATION:
+- Dashboard
+- Incoming Stock
+- Receive Purchase Orders
+- Inventory
+- Batches
+- Stock Transfers
+- Picking and Packing
+- Expiry Alerts
+- Quality Control
+
+PHARMACIST NAVIGATION:
+- Dashboard
+- Pending Prescriptions
+- Approved Prescriptions
+- Rejected Prescriptions
+- Medicine Verification
+- Fulfillment Review
+
+SUPPLIER NAVIGATION:
+- Dashboard
+- Company Profile
+- Purchase Orders
+- Requested Medicines
+- Dispatch Updates
+- Delivery History
+
+DELIVERY PARTNER NAVIGATION:
+- Dashboard
+- Assigned Deliveries
+- Active Shipments
+- Completed Deliveries
+- Delivery History
+
+==================================================
+18. CRITICAL BUSINESS LOGIC
+==================================================
+
+Implement these rules correctly.
+
+RULE 1: INVENTORY ACCURACY
+
+Available Stock = Physical Stock - Reserved Stock.
+
+Use database transactions, row locking or atomic conditional updates.
+
+Never allow negative stock.
+
+RULE 2: CONCURRENT ORDERS
+
+Example:
+
+Initial stock = 10.
+
+Customer A requests 7.
+Customer B requests 5 simultaneously.
+
+Only one complete reservation can succeed.
+
+The system must never reserve more than 10 units.
+
+RULE 3: PAYMENT FAILURE
+
+If payment fails:
+- Mark payment failed.
+- Release the reservation.
+- Update order state.
+- Allow retry according to reservation policy.
+
+RULE 4: PAYMENT SUCCESS
+
+If payment succeeds:
+- Verify the payment result.
+- Confirm the reservation exactly once.
+- Deduct the corresponding physical inventory.
+- Update the order state.
+
+RULE 5: FEFO
+
+Allocate eligible batches with the earliest expiry date first.
+
+RULE 6: EXPIRED STOCK
+
+Never allocate expired medicine batches.
+
+RULE 7: PURCHASE RECEIVING
+
+Only verified and accepted quantities should enter saleable inventory.
+
+RULE 8: WAREHOUSE TRANSFER
+
+Maintain reliable stock movement between warehouses. A transfer must never create or destroy inventory.
+
+RULE 9: PRESCRIPTION
+
+Do not fulfill prescription-required medicines before pharmacist approval.
+
+RULE 10: IDEMPOTENCY
+
+Repeated order requests, payment callbacks, and reservation confirmations must not cause duplicate orders, payments, or stock deductions.
+
+RULE 11: DISTRIBUTED FAILURES
+
+Use transactional outbox and retry mechanisms or equivalent reliable event processing. Implement compensating actions for failed multi-service workflows.
+
+==================================================
+19. TESTING REQUIREMENTS
+==================================================
+
+Create unit tests, integration tests, and API tests.
+
+Test:
+1. User registration.
+2. Login and JWT.
+3. Role-based access.
+4. Supplier creation.
+5. Supplier verification.
+6. Purchase order creation.
+7. Purchase order approval.
+8. Warehouse receiving.
+9. Batch creation.
+10. Inventory updates.
+11. FEFO allocation.
+12. Low-stock detection.
+13. Expiry detection.
+14. Stock transfer.
+15. Medicine search.
+16. Shopping cart.
+17. Prescription upload.
+18. Prescription approval.
+19. Successful order placement.
+20. Insufficient stock rejection.
+21. Concurrent order placement.
+22. Payment success.
+23. Payment failure.
+24. Reservation release.
+25. Duplicate request prevention.
+26. Order cancellation.
+27. Refund processing.
+28. Shipment creation.
+29. Delivery tracking.
+30. Unauthorized API access.
+31. Eureka registration.
+32. Gateway routing.
+33. Inter-service communication.
+34. Recall and quarantine.
+35. Audit logging.
+
+Create a Postman collection with all major endpoints and sample requests.
+
+==================================================
+20. DEPLOYMENT REQUIREMENTS
+==================================================
+
+Generate:
+- Maven projects.
+- React frontend.
+- MySQL database configuration.
+- Dockerfiles.
+- Docker Compose.
+- Eureka configuration.
+- API Gateway configuration.
+- Environment variable templates.
+- Database initialization scripts.
+- Swagger/OpenAPI documentation.
+- Postman collection.
+- README documentation.
+
+Provide clear instructions to run the complete application.
+
+Ensure all services can start independently and communicate correctly through Eureka.
+
+==================================================
+21. FINAL DELIVERABLES
+==================================================
+
+Deliver the following:
+
+1. Complete React frontend.
+2. Complete backend microservices.
+3. All role-based dashboards.
+4. All 56 user stories implemented.
+5. MySQL database schemas.
+6. REST APIs.
+7. JWT authentication.
+8. API Gateway.
+9. Eureka Discovery Server.
+10. Supplier and procurement workflows.
+11. Warehouse management.
+12. Batch and expiry management.
+13. Inventory reservation.
+14. Customer ordering.
+15. Prescription verification.
+16. Payment processing.
+17. Order fulfillment.
+18. Delivery tracking.
+19. Notifications.
+20. Analytics dashboards.
+21. Audit logs.
+22. Automated tests.
+23. Docker deployment.
+24. API documentation.
+25. Complete README.
+
+==================================================
+22. DEFINITION OF DONE
+==================================================
+
+The application is complete only when:
+
+- All user roles can log in and access their authorized dashboards.
+- Suppliers can manage their supply information.
+- Administrators can approve suppliers and purchase orders.
+- Warehouse managers can receive medicines.
+- Medicine batches and expiry dates are tracked.
+- Inventory is updated accurately.
+- FEFO allocation works.
+- Low-stock alerts work.
+- Customers can browse medicines.
+- Customers can upload prescriptions.
+- Pharmacists can verify prescriptions.
+- Customers can place orders.
+- Payments can be processed.
+- Stock reservation works atomically.
+- Failed payments release reserved inventory.
+- Successful payments confirm inventory deductions.
+- Orders can be tracked.
+- Deliveries can be updated.
+- Reports display real database information.
+- JWT and role-based authorization work.
+- Eureka registers every microservice.
+- API Gateway routes requests correctly.
+- All major tests pass.
+- The project can be executed using the provided setup instructions.
+
+Do not claim a feature is implemented unless its backend logic, frontend interface, and database integration are working.
+
+Build incrementally, verify each module, and integrate the complete application.
+
+Use realistic pharmaceutical demonstration data, but clearly identify mock suppliers, mock transactions, and simulated deliveries.
+
+The final result must be a complete, professional, secure, responsive, and functional pharmaceutical supply chain and order fulfillment platform named:
+
+**APOTHECARY EXPRESS**
+
+Tagline: "Smarter Pharmaceutical Supply. Safer Medicine Delivery."

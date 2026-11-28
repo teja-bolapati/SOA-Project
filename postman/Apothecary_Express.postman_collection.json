@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "Apothecary Express — Microservices API Gateway",
+    "_postman_id": "apothecary-express-collection-v2",
+    "description": "Complete API collection for User, Medicine (FEFO Stock), Order Orchestration, Payment, Supplier/Procurement, Warehouse/Recalls, and Delivery Services.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Gateway Health & Discovery",
+      "item": [
+        { "name": "Gateway Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Eureka Discovery Services (8 Registered)", "request": { "method": "GET", "url": "{{baseUrl}}/discovery/services" } },
+        { "name": "OpenAPI Spec", "request": { "method": "GET", "url": "{{baseUrl}}/openapi.json" } }
+      ]
+    },
+    {
+      "name": "02. User Service",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Jane Clinic\",\"email\":\"jane@clinic.example\",\"password\":\"SecurePass123!\",\"phone\":\"+1-555-0199\"}" },
+            "url": "{{baseUrl}}/users/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"jane@clinic.example\",\"password\":\"SecurePass123!\"}" },
+            "url": "{{baseUrl}}/users/login"
+          }
+        },
+        {
+          "name": "Provision Staff / Supplier / Delivery Partner",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Dr. Elena Vance\",\"email\":\"pharmacist@apothecary.local\",\"password\":\"PharmaPass123!\",\"phone\":\"+1-555-0201\",\"role\":\"PHARMACIST\"}" },
+            "url": "{{baseUrl}}/users/staff"
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/users/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Medicine Service (FEFO Inventory)",
+      "item": [
+        { "name": "List Medicines", "request": { "method": "GET", "url": "{{baseUrl}}/medicines" } },
+        { "name": "Search Medicines", "request": { "method": "GET", "url": "{{baseUrl}}/medicines/search?q=Amoxicillin" } },
+        {
+          "name": "Reserve Stock Atomically",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"quantity\":2,\"idempotencyKey\":\"postman-res-1\"}" },
+            "url": "{{baseUrl}}/medicines/1/reserve"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Order, Prescription & Return Service",
+      "item": [
+        {
+          "name": "Place Idempotent Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"idempotencyKey\":\"postman-order-1\",\"items\":[{\"medicineId\":5,\"quantity\":2}],\"deliveryAddress\":{\"recipientName\":\"Jane Clinic\",\"phone\":\"555-0199\",\"line1\":\"480 Sutter St\",\"city\":\"San Francisco\",\"state\":\"CA\",\"postalCode\":\"94108\"}}"
+            },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Pharmacist Review Prescription",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"decision\":\"APPROVED\",\"remarks\":\"Valid DEA & physician signature verified\"}" },
+            "url": "{{baseUrl}}/orders/1/verify-rx"
+          }
+        },
+        {
+          "name": "Track Order Public",
+          "request": { "method": "GET", "url": "{{baseUrl}}/orders/track/APX-TRK-904101" }
+        },
+        {
+          "name": "Submit Return Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"orderId\":1,\"reason\":\"Damaged outer blister seal upon arrival\"}" },
+            "url": "{{baseUrl}}/returns"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Payment Service",
+      "item": [
+        {
+          "name": "Process Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"orderId\":1,\"method\":\"UPI\",\"accountHint\":\"clinic@okbank\",\"simulateFailure\":false}" },
+            "url": "{{baseUrl}}/payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Supplier & Procurement Service",
+      "item": [
+        {
+          "name": "List Suppliers",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/suppliers" }
+        },
+        {
+          "name": "Verify Supplier License",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"APPROVED\",\"remarks\":\"GMP & state distributor license validated\"}" },
+            "url": "{{baseUrl}}/suppliers/1/verify"
+          }
+        },
+        {
+          "name": "Create Purchase Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"medicineId\":6,\"warehouseId\":1,\"requestedQty\":120,\"requiredDeliveryDate\":\"2027-06-01\",\"notes\":\"Restock Azithromycin\"}" },
+            "url": "{{baseUrl}}/procurement/requests"
+          }
+        },
+        {
+          "name": "List Purchase Orders",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/procurement/orders" }
+        }
+      ]
+    },
+    {
+      "name": "07. Warehouse, QC & Recall Service",
+      "item": [
+        { "name": "List Warehouses", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/warehouses" } },
+        { "name": "Expiry Report (30/60/90d)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/warehouses/expiry-report" } },
+        {
+          "name": "Initiate Medicine Recall",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"batchId\":1,\"severity\":\"CLASS_I\",\"reason\":\"Stability variance detected during QA audit\"}" },
+            "url": "{{baseUrl}}/recalls"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Delivery Service & Reports",
+      "item": [
+        { "name": "List Shipments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/deliveries" } },
+        { "name": "Export Inventory CSV Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/admin/reports/inventory?format=csv" } },
+        { "name": "List Notifications", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }], "url": "{{baseUrl}}/notifications" } }
+      ]
+    }
+  ]
+}
+

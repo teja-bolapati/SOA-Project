@@ -1,0 +1,6 @@
+{
+  "name": "Apothecary Express",
+  "description": "E-Pharmaceutical Supply Chain & Order Fulfillment Platform with atomic inventory reservation, FEFO warehouse batch tracking, order orchestration, and payment processing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
